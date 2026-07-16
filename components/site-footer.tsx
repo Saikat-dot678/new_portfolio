@@ -5,7 +5,7 @@ import type { NavigationDoc, SettingsData } from "@/lib/content/schemas";
 
 export function SiteFooter({ profile, navigation, settings }: { profile: PublicProfile; navigation: NavigationDoc[]; settings: SettingsData }) {
   return (
-    <footer data-atlas-zone="contact" className="mt-24 border-t border-line dark:mt-0 dark:bg-[#04070d]/70">
+    <footer data-zone="contact" className="mt-24 border-t border-line dark:mt-0 dark:bg-[#04070d]/70">
       <div className="container-wide flex flex-col gap-8 py-12 sm:flex-row sm:items-start sm:justify-between dark:hidden">
         <div className="max-w-sm">
           <p className="font-display text-base font-semibold text-ink">{profile.name}</p>

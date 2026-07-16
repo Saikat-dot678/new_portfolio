@@ -116,8 +116,7 @@ export default async function ProjectPage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }} />
 
       {/* Header */}
-      <div data-atlas-zone="projects" className="atlas-case-header relative overflow-hidden border-b border-line">
-        <div aria-hidden="true" className="lab-grid pointer-events-none absolute inset-0 hidden dark:block" />
+      <div data-zone="projects" className="relative border-b border-line">
         <div className="container-page relative py-12 sm:py-16">
           <Reveal>
             <Link
@@ -132,7 +131,7 @@ export default async function ProjectPage({ params }: PageProps) {
               <StatusBadge status={project.status} />
               <span className="meta-label">{project.period}</span>
             </div>
-            <h1 className="atlas-case-title mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:text-[clamp(2.5rem,5vw,4rem)] dark:leading-[1] dark:tracking-[-.04em]">
               {project.title}
             </h1>
             <p className="mt-3 max-w-2xl text-lg text-ink-secondary">{project.tagline}</p>
@@ -176,7 +175,7 @@ export default async function ProjectPage({ params }: PageProps) {
         </div>
       </div>
 
-      <article data-atlas-zone="projects" className="atlas-case-article container-page py-10 sm:py-12 dark:py-16">
+      <article data-zone="projects" className="container-page py-10 sm:py-12 dark:py-16">
         <Section number={next()} title="Overview" id="overview">
           <p className="max-w-3xl leading-[1.85] text-ink-secondary">{project.summary}</p>
           <div className="mt-5 flex flex-wrap gap-1.5">

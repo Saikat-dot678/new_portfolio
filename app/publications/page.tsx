@@ -23,6 +23,7 @@ export default async function PublicationsPage() {
     <>
       <PageHeader
         eyebrow={page?.eyebrow || "Publications"}
+        zone="research"
         title={page?.title || "Research output"}
         description={page?.description || "Papers, preprints, posters, reports, and verifiable research output."}
       />
@@ -65,7 +66,6 @@ export default async function PublicationsPage() {
           /* Professional empty state — honest about the current stage */
           <Reveal>
             <div className="panel relative overflow-hidden p-8 text-center sm:p-12">
-              <div aria-hidden="true" className="lab-grid pointer-events-none absolute inset-0 hidden dark:block" />
               <div className="relative">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-raised">
                   <FlaskConical className="h-5 w-5 text-accent" aria-hidden="true" />

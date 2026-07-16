@@ -20,6 +20,7 @@ export default async function ExperiencePage() {
     <>
       <PageHeader
         eyebrow={page?.eyebrow || "Experience"}
+        zone="projects"
         title={page?.title || "Work & involvement"}
         description={page?.description || "Research, engineering, open-source, and community work."}
       />

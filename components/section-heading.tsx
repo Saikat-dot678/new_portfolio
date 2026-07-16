@@ -13,7 +13,7 @@ interface SectionHeadingProps {
 /**
  * Standard section heading.
  * Light: numbered editorial heading with a hairline rule.
- * Dark: instrument-panel readout label with an accent tick.
+ * Dark: mono kicker with the shared research-space label treatment.
  */
 export function SectionHeading({ number, eyebrow, title, description, as = "h2" }: SectionHeadingProps) {
   const Title = as;
@@ -21,22 +21,17 @@ export function SectionHeading({ number, eyebrow, title, description, as = "h2" 
     <div className="mb-10">
       <div className="flex items-baseline gap-3">
         {number && (
-          <span aria-hidden="true" className="font-mono text-xs text-ink-faint dark:text-accent-2">
+          <span aria-hidden="true" className="font-mono text-xs text-ink-faint dark:text-accent">
             {number}
           </span>
         )}
-        <p className="section-label">
-          <span aria-hidden="true" className="mr-2 hidden text-accent-2 dark:inline">
-            ▸
-          </span>
-          {eyebrow}
-        </p>
+        <p className="section-label dark:text-ink-faint">{eyebrow}</p>
       </div>
-      <Title className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
+      <Title className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem] dark:tracking-[-.03em]">
         {title}
       </Title>
       {description && <p className="mt-3 max-w-2xl leading-relaxed text-ink-secondary">{description}</p>}
-      <div aria-hidden="true" className="mt-6 h-px w-full bg-line dark:bg-gradient-to-r dark:from-accent/40 dark:via-line dark:to-transparent" />
+      <div aria-hidden="true" className="mt-6 h-px w-full bg-line" />
     </div>
   );
 }

@@ -7,13 +7,21 @@ import type { Project, ResearchArea } from "@/data/types";
 
 type AtlasArea = ResearchArea & { relatedProjectSlugs?: string[]; featured?: boolean };
 
+const stageLabels: Record<string, string> = {
+  active: "Active work",
+  exploring: "Exploring",
+  foundational: "Foundational",
+};
+
+/* Node centers in % of the map. Kept ≥16% from every edge so a focused node's
+   card (≈9rem wide, centered on the point) never clips against the frame. */
 const positions = [
-  { x: 11, y: 25 },
-  { x: 38, y: 13 },
-  { x: 75, y: 25 },
-  { x: 86, y: 66 },
-  { x: 53, y: 80 },
-  { x: 17, y: 69 },
+  { x: 18, y: 28 },
+  { x: 46, y: 14 },
+  { x: 76, y: 26 },
+  { x: 80, y: 62 },
+  { x: 50, y: 82 },
+  { x: 20, y: 66 },
 ];
 
 export function ResearchConstellation({ areas, projects = [], compact = false }: { areas: AtlasArea[]; projects?: Project[]; compact?: boolean }) {
@@ -51,18 +59,15 @@ export function ResearchConstellation({ areas, projects = [], compact = false }:
         <div className="research-atlas__map" aria-label="Interactive map of research areas">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <g>
-              {visible.map((_, index) => {
-                const current = positions[index];
-                const next = positions[(index + 1) % visible.length];
-                return <line key={`ring-${index}`} x1={current.x} y1={current.y} x2={next.x} y2={next.y} className={index === activeIndex || (index + 1) % visible.length === activeIndex ? "is-active" : ""} />;
-              })}
-              {visible.map((_, index) => <line key={`core-${index}`} x1="50" y1="48" x2={positions[index].x} y2={positions[index].y} className={index === activeIndex ? "is-active research-atlas__spoke" : "research-atlas__spoke"} />)}
+              {/* Hub-and-spoke only: the ring lines between neighbours crossed the
+                  center and read as visual noise, so each area connects to the core. */}
+              {visible.map((_, index) => <line key={`core-${index}`} x1="50" y1="48" x2={positions[index].x} y2={positions[index].y} className={index === activeIndex ? "is-active" : "research-atlas__spoke"} />)}
               <circle cx="50" cy="48" r="8" className="research-atlas__core" />
               <circle cx="50" cy="48" r=".8" className="research-atlas__core-dot" />
             </g>
           </svg>
 
-          <div className="research-atlas__core-label" aria-hidden="true"><span>Q-FIELD</span><span>06 coordinates</span></div>
+          <div className="research-atlas__core-label" aria-hidden="true"><span>Research map</span><span>{String(visible.length).padStart(2, "0")} areas</span></div>
           {visible.map((area, index) => {
             const point = positions[index];
             return (
@@ -89,8 +94,8 @@ export function ResearchConstellation({ areas, projects = [], compact = false }:
 
         <aside id={detailId} className="research-atlas__detail" aria-live="polite">
           <div className="flex items-center justify-between gap-4">
-            <span className="font-mono text-[.625rem] uppercase tracking-[.16em] text-accent">Coordinate {String(activeIndex + 1).padStart(2, "0")}</span>
-            <span className="research-atlas__status"><span />{active.status}</span>
+            <span className="font-mono text-[.625rem] uppercase tracking-[.16em] text-accent">Area {String(activeIndex + 1).padStart(2, "0")}</span>
+            <span className="research-atlas__status"><span aria-hidden="true" />{stageLabels[active.status] ?? active.status}</span>
           </div>
           <h3 className="mt-6 font-display text-2xl font-semibold leading-tight tracking-[-.035em] text-ink sm:text-3xl">{active.title}</h3>
           <p className="mt-4 font-mono text-xs leading-relaxed text-accent-strong">“{active.question}”</p>
@@ -109,7 +114,7 @@ export function ResearchConstellation({ areas, projects = [], compact = false }:
           <Link href={`/research#${active.id}`} className="atlas-case-link mt-7">Read research note <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
         </aside>
       </div>
-      <p className="mt-4 font-mono text-[.6rem] uppercase tracking-[.12em] text-ink-faint">Tab through coordinates · Arrow keys move between nodes · Enter follows links in the detail panel</p>
+      <p className="mt-4 font-mono text-[.6rem] uppercase tracking-[.12em] text-ink-faint">Tab or arrow keys move between areas · Enter follows links in the detail panel</p>
     </div>
   );
 }

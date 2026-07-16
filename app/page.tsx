@@ -20,25 +20,15 @@ export default async function HomePage() {
       <DarkHomeExperience profile={profile} projects={projects} researchAreas={researchAreas} writingPosts={writingPosts} settings={settings} />
       <div className="flex flex-col dark:hidden">
       {/* ────────────────────────────── Hero ────────────────────────────── */}
-      <section {...sectionProps("hero")} className="dark-hero relative overflow-hidden border-b border-line">
-        {/* Dark mode: particle field + lab grid behind the hero */}
-        <div aria-hidden="true" className="lab-grid pointer-events-none absolute inset-0 hidden dark:block" />
-
+      <section {...sectionProps("hero")} className="relative overflow-hidden border-b border-line">
         <div className="container-wide relative grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.5fr_1fr] lg:items-center lg:gap-16">
           <Reveal>
             <p className="section-label">
-              <span aria-hidden="true" className="mr-2 hidden text-accent-2 dark:inline">▸</span>
               Quantum Computing · Cryptography · Scientific Software
             </p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem]">
               {profile.name}
-              <span className="mt-3 block text-xl font-normal text-ink-secondary sm:text-2xl dark:font-mono dark:text-lg dark:text-accent">
-                <span className="dark:hidden">{profile.role}</span>
-                <span className="hidden dark:inline">
-                  {profile.role}
-                  <span className="animate-blink" aria-hidden="true">_</span>
-                </span>
-              </span>
+              <span className="mt-3 block text-xl font-normal text-ink-secondary sm:text-2xl">{profile.role}</span>
             </h1>
             <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-ink-secondary">
               {profile.headline}
@@ -74,20 +64,18 @@ export default async function HomePage() {
 
           {/* Right column: author panel (light) / instrument panel (dark) */}
           <Reveal delay={150}>
-            <div className="quantum-instrument panel relative overflow-hidden">
-              {/* Light: monogram plate. Dark: live Bloch sphere. */}
+            <div className="panel relative overflow-hidden">
+              {/* Monogram plate (light mode only — this tree is hidden in dark). */}
               <div className="relative flex h-56 items-center justify-center border-b border-line bg-raised sm:h-64">
-                <div className="dark:hidden" aria-hidden="true">
+                <div aria-hidden="true">
                   <div className="flex h-28 w-28 items-center justify-center rounded-full border-2 border-accent/30 bg-surface">
                     <span className="font-display text-4xl font-semibold text-accent">
                       {profile.name.split(" ").map((n) => n[0]).join("")}
                     </span>
                   </div>
                 </div>
-                <div className="absolute right-3 top-3 hidden items-center gap-2 rounded border border-accent/20 bg-background/70 px-2 py-1 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-accent backdrop-blur dark:flex"><span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-accent" /> coherent</div>
                 <span className="absolute bottom-3 left-4 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-ink-faint">
-                  <span className="dark:hidden">Fig. 1 — the author</span>
-                  <span className="hidden dark:inline">|ψ⟩ — single-qubit state · live</span>
+                  Fig. 1 — the author
                 </span>
               </div>
               <dl className="space-y-3 p-5 text-sm">
@@ -117,7 +105,7 @@ export default async function HomePage() {
       </section>
 
       {/* ────────────────────────── Current focus ───────────────────────── */}
-      <section {...sectionProps("focus")} aria-label="Current focus" className="border-b border-line bg-raised/50 dark:bg-surface/40">
+      <section {...sectionProps("focus")} aria-label="Current focus" className="border-b border-line bg-raised/50">
         <div className="container-wide py-8">
           <Reveal>
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
@@ -125,10 +113,7 @@ export default async function HomePage() {
               <ul className="grid flex-1 gap-x-8 gap-y-2 sm:grid-cols-2">
                 {profile.currentFocus.map((item) => (
                   <li key={item} className="flex items-baseline gap-2.5 text-sm text-ink-secondary">
-                    <span aria-hidden="true" className="text-accent">
-                      <span className="dark:hidden">—</span>
-                      <span className="hidden font-mono dark:inline">▹</span>
-                    </span>
+                    <span aria-hidden="true" className="text-accent">—</span>
                     {item}
                   </li>
                 ))}
@@ -165,7 +150,7 @@ export default async function HomePage() {
       </section>
 
       {/* ──────────────────────── Research interests ────────────────────── */}
-      <section {...sectionProps("research")} className="border-t border-line bg-raised/50 dark:bg-transparent">
+      <section {...sectionProps("research")} className="border-t border-line bg-raised/50">
         <div className="container-wide py-16 sm:py-20">
           <Reveal>
             <SectionHeading
@@ -180,15 +165,15 @@ export default async function HomePage() {
               <Reveal key={area.id} delay={i * 70} className="h-full">
                 <Link
                   href={`/research#${area.id}`}
-                  className="group flex h-full flex-col bg-surface p-6 transition-colors hover:bg-raised dark:hover:bg-raised"
+                  className="group flex h-full flex-col bg-surface p-6 transition-colors hover:bg-raised"
                 >
-                  <span className="font-mono text-xs text-ink-faint dark:text-accent-2" aria-hidden="true">
+                  <span className="font-mono text-xs text-ink-faint" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="mt-3 font-display text-base font-semibold text-ink group-hover:text-accent">
                     {area.title}
                   </h3>
-                  <p className="mt-2 text-sm italic leading-relaxed text-ink-faint dark:not-italic dark:font-mono dark:text-[0.8125rem]">
+                  <p className="mt-2 text-sm italic leading-relaxed text-ink-faint">
                     “{area.question}”
                   </p>
                 </Link>

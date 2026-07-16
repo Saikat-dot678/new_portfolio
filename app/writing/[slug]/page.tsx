@@ -52,7 +52,6 @@ export default async function WritingPostPage({ params }: PageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <div className="relative border-b border-line">
-        <div aria-hidden="true" className="lab-grid pointer-events-none absolute inset-0 hidden dark:block" />
         <div className="container-page relative py-12 sm:py-16">
           <Reveal>
             <Link

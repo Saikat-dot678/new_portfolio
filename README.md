@@ -1,6 +1,6 @@
 # Saikat Khan — academic portfolio and CMS
 
-A Next.js 16 portfolio with two coordinated public identities: a light editorial “monograph” and a dark quantum-research “laboratory.” Published content is loaded from MongoDB through server-only repositories; a protected admin panel manages content, publication state, ordering, SEO, navigation, asset references, exports, and imports.
+A Next.js 16 portfolio with two coordinated public identities: a light editorial “monograph” and a dark “computational research space” — a typography-led dark experience with a zone-reactive background field, an interactive quantum-state hero, and a keyboard-accessible research map (see [docs/DARK_MODE_DESIGN.md](docs/DARK_MODE_DESIGN.md)). Published content is loaded from MongoDB through server-only repositories; a protected admin panel manages content, publication state, ordering, SEO, navigation, asset references, exports, and imports.
 
 ## Quick start
 
@@ -91,4 +91,6 @@ Use HTTPS, a unique production `AUTH_SECRET`, a least-privilege MongoDB user, re
 - [Database architecture](docs/DATABASE_ARCHITECTURE.md)
 - [Content management](docs/CONTENT_MANAGEMENT.md)
 - [Backup and Atlas migration](docs/DATABASE_MIGRATION.md)
-- [Dark laboratory design](docs/DARK_MODE_DESIGN.md)
+- [Dark-mode design](docs/DARK_MODE_DESIGN.md)
+- [Dark-mode research references](docs/DARK_MODE_RESEARCH.md)
+- [Site audit](docs/SITE_AUDIT.md)

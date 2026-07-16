@@ -14,6 +14,7 @@ export default async function AboutPage() {
     <>
       <PageHeader
         eyebrow={page?.eyebrow || "About"}
+        zone="hero"
         title={page?.title || "Background, motivation & direction"}
         description={page?.description || "Who I am, why quantum information and cryptography, and where this is heading."}
       />

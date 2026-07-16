@@ -5,32 +5,29 @@ interface PageHeaderProps {
   eyebrow: string;
   title: string;
   description?: ReactNode;
+  /** Background-field zone for dark mode (defaults to the neutral hero tint). */
+  zone?: "hero" | "projects" | "research" | "writing" | "contact";
+  /** Optional section index shown in the dark kicker, e.g. "01". */
+  index?: string;
 }
 
 /** Hero block used at the top of every inner page. */
-export function PageHeader({ eyebrow, title, description }: PageHeaderProps) {
-  const key = eyebrow.toLowerCase();
-  const number = key.includes("project") ? "01" : key.includes("research") || key.includes("publication") ? "02" : key.includes("writing") ? "03" : key.includes("contact") ? "04" : "00";
-  const zone = number === "01" ? "projects" : number === "02" ? "research" : number === "03" ? "writing" : number === "04" ? "contact" : "hero";
+export function PageHeader({ eyebrow, title, description, zone = "hero", index }: PageHeaderProps) {
   return (
-    <div data-atlas-zone={zone} className="atlas-page-header relative overflow-hidden border-b border-line">
-      {/* Dark-mode lab grid backdrop */}
-      <div aria-hidden="true" className="lab-grid pointer-events-none absolute inset-0 hidden dark:block" />
-      <div className="container-page relative py-14 sm:py-20 dark:py-20 sm:dark:py-28">
+    <div data-zone={zone} className="relative border-b border-line">
+      <div className="container-page relative py-14 sm:py-20 dark:py-16 sm:dark:py-24">
         <Reveal>
-          <p className="section-label dark:flex dark:items-center dark:gap-3">
-            <span aria-hidden="true" className="mr-2 hidden text-accent-2 dark:inline">
-              ▸
-            </span>
-            {eyebrow}
-            <span aria-hidden="true" className="hidden h-px w-20 bg-line-strong dark:block" />
+          <p className="section-label dark:hidden">{eyebrow}</p>
+          <p className="atlas-kicker hidden dark:flex">
+            {index && <span>{index}</span>}
+            <span className="atlas-kicker__line" aria-hidden="true" />
+            <span>{eyebrow}</span>
           </p>
-          <p aria-hidden="true" className="atlas-page-index absolute -right-2 top-2 hidden font-mono text-[11rem] font-light leading-none tracking-[-.09em] text-ink dark:block sm:-right-10 sm:-top-3 sm:text-[17rem]">{number}</p>
-          <h1 className="atlas-page-title relative mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h1 className="atlas-page-title mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:mt-6">
             {title}
           </h1>
           {description && (
-            <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-secondary">{description}</p>
+            <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-secondary dark:mt-6">{description}</p>
           )}
         </Reveal>
       </div>

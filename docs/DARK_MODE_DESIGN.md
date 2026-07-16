@@ -1,114 +1,134 @@
-# Dark-mode design: Quantum Research Atlas
+# Dark-Mode Design — "Computational Research Space"
 
-The dark identity is a navigable research field, not a recolored version of the light academic monograph and not a simulated operating system. The experience moves through five observable states: identity, projects, research, writing, and contact. Each state changes the global field while the content remains conventional, semantic, and easy to navigate.
+The dark identity is a quiet, typography-led research space: deep neutral field, one cyan
+accent, hairline structure, and a single meaningful quantum visual. It is deliberately
+**not** a simulated operating system, a dashboard, or a particle demo.
 
-Research and reference rationale is recorded separately in [`DARK_MODE_RESEARCH.md`](./DARK_MODE_RESEARCH.md).
+Reference research is in [`DARK_MODE_RESEARCH.md`](./DARK_MODE_RESEARCH.md); the audit
+that motivated the redesign is in [`SITE_AUDIT.md`](./SITE_AUDIT.md).
 
-## Experience architecture
+## Why the previous design was replaced
 
-### Global atlas layer
+The prior dark mode mixed two incompatible generations (a glowing "laboratory" on inner
+pages, a fake-OS "atlas" on the home page) and leaned on invented interface telemetry
+("|ψ〉 0.742", "State 00", map coordinates), a perspective "tron floor" grid, a vignette,
+a permanent scanline, condensed-uppercase mega type with clipped leading, and `!important`
+sizing hacks. The audit lists each defect; all were removed rather than layered over.
 
-`components/dark-experience/atlas-shell.tsx` provides the fixed dark backdrop for every public route:
+## Final concept
 
-- a CSS perspective coordinate plane;
-- low-contrast SVG system paths and nodes;
-- a section-sensitive spectral glow;
-- pointer phase input on fine-pointer devices;
-- a two-pixel native-scroll progress indicator.
+One coherent system across **every** public route:
 
-Sections declare `data-atlas-zone` values. A scoped `IntersectionObserver` updates the root state to `hero`, `projects`, `research`, `writing`, or `contact`. Scroll and pointer values are written to CSS custom properties inside `requestAnimationFrame`, so they do not cause React renders. Admin routes never mount the shell.
+- **Base**: near-black blue (`#04070d`), three-step ink scale, hairline borders at low alpha.
+- **Accent**: one cyan (`#5fe0ef`); violet reserved for tiny secondary indices.
+- **Type**: Inter for display and body (large, sentence-case, tight tracking — never
+  condensed uppercase), JetBrains Mono strictly for metadata (dates, categories, statuses,
+  figure captions). Same `next/font` setup as light mode; no new families.
+- **Honesty rule**: every visible label is real data from MongoDB (role, institute,
+  availability, statuses, counts). No fabricated readouts, ever.
 
-### Home experience
+## Background system (`components/dark-experience/space-shell.tsx`)
 
-`components/dark-experience/dark-home-experience.tsx` is the dark-only home composition. The original light home remains in `app/page.tsx` and is hidden only when the dark theme is active.
+One fixed, pointer-events-none stack behind all routes — **zero canvases**:
 
-- Hero: oversized identity, short research position, primary actions, current status, social routes, and one integrated state field.
-- Focus: current inquiries presented as live research vectors rather than another card row.
-- Projects: full-width numbered experiments with visible architecture, problem, result, status, stack, and case-study route.
-- Research: an interactive coordinate map connected to the same MongoDB research and project documents used by the textual pages.
-- Writing: a restrained note stream optimized for title and description scanning.
-- Contact: a large final statement and direct email route.
+1. **Field** — a radial tint whose color and focal point are CSS variables (`--zone`,
+   `--zone-x/y`) set per section; a second, fainter radial follows the pointer.
+2. **Lattice** — a flat dot grid masked around the zone focal point (no perspective).
+3. **Grain** — an inline-SVG film-grain tile at 5% opacity.
 
-Home-section visibility and order still come from `settings.homeSections` in MongoDB.
+Sections declare `data-zone="hero|projects|research|writing|contact"`. An
+IntersectionObserver stamps the current zone on `<html>`, so scrolling shifts the
+atmosphere gradually (900 ms ease). Scroll progress feeds a hairline in the header
+(`.site-progress`). Everything writes CSS variables directly — no React renders — and all
+listeners attach **only in dark mode** and detach on theme switch. Pointer tracking is
+skipped for coarse pointers and reduced motion.
 
-### Navigation and route transitions
+## Hero
 
-The existing header remains semantic and responsive, but dark mode reduces it to a quiet system rail with numbered routes, active-route signal, compact identity, admin access, and the existing theme switch. Mobile navigation remains a real button-controlled menu with body-scroll locking.
+Asymmetric two-column composition: identity column (kicker, name at
+`clamp(3.1rem → 6.5rem)`, role, headline, intro, CTAs, social links) beside a **bounded
+figure** — the quantum-state portrait — with a real status panel (availability, institute,
+degree, location from the profile document) beneath it.
 
-Public route content receives a short opacity/clip entrance via `components/public-chrome.tsx`. Theme switching continues to use the browser View Transition API when it exists. Both behaviors reduce to immediate state changes when reduced motion is requested.
+The visual (`quantum-state-field.tsx`) is 2D canvas: Bloch-orbit geometry, interference
+contours, a precessing state vector, orbiting probability nodes; pointer position shifts
+the phase. It is lazy-loaded (`next/dynamic`, no SSR) and mounted only in dark mode.
+`quantum-state-visual.tsx` renders a **static SVG of the same geometry** during SSR, before
+mount, and therefore also without JavaScript. `lib/use-canvas-animation.ts` supplies the
+performance guarantees: DPR cap (2×), pause off-screen, pause in hidden tabs, a single
+static frame under `prefers-reduced-motion`, full cleanup on unmount. If canvas is
+unavailable the SVG simply remains — there is no WebGL dependency at all.
 
-### Inner pages
+## Motion system
 
-`components/page-header.tsx` adds large route numerals, stronger title scale, and zone-aware background state in dark mode. `/projects` uses `components/dark-experience/dark-project-index.tsx` instead of the light card grid. Project details retain their complete report structure while gaining a larger case-study opening and more deliberate section rhythm.
+Three mechanisms, shared timing (`cubic-bezier(.22,1,.36,1)`, 200–900 ms):
 
-## Visualization tools and implementation
+1. **Scroll-driven reveals** — `animation-timeline: view()` on project articles, writing
+   rows, and section headings (progressive enhancement; browsers without support just show
+   content).
+2. **Microinteractions** — nav underline sweep, arrow nudges on links, row wash on hover,
+   schematic border tint on project hover. All reversible, ≤250 ms.
+3. **Transitions** — route changes fade/rise 240 ms (compositor-only); theme switches use
+   the View Transitions API with a simple cross-fade.
 
-No downloaded 3D models, stock imagery, image-generation assets, Three.js, or motion library are used.
+A global `prefers-reduced-motion` block disables every animation and transition,
+including the shell tint transitions and the canvas loop (static frame).
 
-### Quantum state field
+## Section design (dark home)
 
-`components/dark-experience/quantum-state-field.tsx` draws one deterministic 2D canvas:
+1. **Hero** — identity + state portrait + real status.
+2. **Currently working on** — indexed two-column list from the profile document.
+3. **Selected work** — full-width editorial articles: sticky copy column (index, category,
+   status, title, tagline, summary, technologies, case-study link) beside the project's
+   SVG system schematic with problem/result excerpts. No card grid.
+4. **Research** — the interactive research map (below).
+5. **Writing** — indexed rows with date, title, description, reading time.
+6. **Contact** — oversized statement + email action.
 
-- Bloch-sphere and orbital geometry;
-- interference/phase contours;
-- a slowly evolving state vector;
-- probability projection and paired orbital nodes;
-- small pointer-derived phase changes.
+Section order/visibility still follows the `homeSections` site setting, identically to the
+light home. Both home trees render from the same MongoDB props — the light tree is
+untouched apart from removing dead dark-mode classes.
 
-`components/dark-experience/quantum-state-visual.tsx` gates and dynamically imports the canvas only after hydration and only in dark mode. A CSS orbital construction remains visible before the canvas arrives or if canvas execution fails.
+## Research map (`components/visuals/research-constellation.tsx`)
 
-The implementation deliberately reuses `lib/use-canvas-animation.ts`. That lifecycle:
+An SVG node map of research areas around a slowly rotating core, with a detail panel
+showing the selected area's question, description, topics, stage, and **related projects
+resolved from MongoDB slugs**. Fully keyboard-operable (Tab focuses nodes, arrow keys move
+between them, `aria-pressed`/`aria-live` wired), no hover-only information, and on mobile
+it becomes a two-column button grid with the detail panel below. The `/research` route
+keeps the complete textual list for both themes, so the visualization is never the only
+representation.
 
-- caps device pixel ratio at 2;
-- uses `ResizeObserver` for accurate sizing;
-- pauses outside the viewport and while the tab is hidden;
-- cleans up animation frames, observers, pointer handlers, and media-query listeners;
-- renders one stable frame for `prefers-reduced-motion`.
+## Inner pages
 
-A WebGL/Three.js scene was rejected for this iteration because there is no spatial model-selection task or 3D asset that would communicate the work better. The 2D field expresses the relevant state concepts with lower bundle, GPU, and disposal cost.
+`PageHeader` takes explicit `zone` and `index` props (no string-sniffing) and renders the
+shared kicker + a clamped editorial title in dark. Project case studies use the same
+schematic frame, numbered sections with generous rhythm, and metric readouts as plain
+hairline tiles. Publications, writing, experience, and contact inherit the system
+automatically through tokens and shared components.
 
-### Research atlas
+## Performance safeguards
 
-`components/visuals/research-constellation.tsx` is now an interaction rather than an ornament:
+- One canvas per page maximum (hero only), lazy-loaded, dark-only, paused off-screen/hidden.
+- Background shell is three static-painting layers driven by CSS variables; no rAF loop.
+- No backdrop blur on content surfaces (header only), no `background-attachment: fixed`.
+- Route/theme transitions are opacity/transform only.
+- ~500 lines of orphaned components and dead CSS removed.
 
-- every research node is a native button;
-- tab order reaches every node;
-- arrow keys move focus around the coordinate set;
-- focus, hover, click, and touch all select a coordinate;
-- the live detail panel exposes the question, description, stage, topics, and real related-project links;
-- mobile replaces the spatial graph with a stable button grid and detail panel.
+## How to modify or disable effects
 
-The complete textual research list still follows on `/research`, so the visualization is never the only way to access information.
+- **Disable the background system**: remove `<SpaceShell />` from
+  `components/public-chrome.tsx` — the site is fully functional without it.
+- **Change zone tints**: edit the `.dark[data-zone=…]` variables in `app/globals.css`.
+- **Disable the hero canvas**: have `QuantumStateVisual` return `<StaticStatePortrait />`
+  unconditionally.
+- **Tune motion**: reveal ranges live in the `@supports (animation-timeline: view())`
+  block; route/theme transitions in the same dark layer of `globals.css`.
 
-### Project schematics
+## Known limitations
 
-Existing generated SVG diagrams from `components/project-diagram.tsx` are reused as architecture previews. They are server-rendered, resolution-independent, content-specific, and carry accessible titles/captions. Dark wrappers remove the generic card treatment and place each diagram inside the experiment narrative.
-
-## Responsive behavior
-
-- Desktop uses overlap, sticky project copy, and broad spatial relationships.
-- Tablet reduces visual scale while preserving the side-by-side research atlas where it remains legible.
-- Mobile establishes a separate reading order: identity, actions, status, then content. The canvas becomes atmospheric rather than structural.
-- Sticky project copy and spatial map positioning are removed on narrow screens.
-- Compact controls retain visible focus and practical touch sizes.
-- Global horizontal overflow is clipped defensively; architecture diagrams keep their own intentional horizontal scrolling when a schematic cannot remain legible at phone width.
-
-## Accessibility and motion
-
-- Essential content is server-rendered semantic HTML.
-- Decorative canvas and shell paths are `aria-hidden` and non-interactive.
-- The research atlas announces state changes without trapping focus.
-- Focus-visible styling remains explicit throughout the public UI.
-- Native scrolling is never intercepted or eased by JavaScript.
-- `prefers-reduced-motion` disables route entrances, continuous status pulsing, view-timeline reveals, pointer parallax, and canvas looping.
-- The static reduced-motion composition preserves the same hierarchy and information.
-
-## Data, admin, and SEO integration
-
-The redesign introduces no new content source. Profile, settings, navigation, projects, research areas, and writing remain loaded through `lib/content/public-site.ts` from the existing MongoDB service with fallback behavior unchanged.
-
-Admin routes are excluded from `PublicChrome`, so the atlas shell and dark public styling do not affect the CMS. Existing metadata generators, canonical URLs, JSON-LD, sitemap, robots behavior, public route structure, and project slugs remain unchanged.
-
-## Extension guidance
-
-Future visual additions should earn their runtime cost. A WebGL object is appropriate only if rotating, separating, or exploring it helps explain an actual system. If one is introduced, it should be dark-only and dynamically imported, provide the current 2D composition as a fallback, cap DPR, lower mobile quality, stop off-screen work, handle context loss, and explicitly dispose geometries, materials, textures, controls, and listeners.
+- Scroll-driven reveals require `animation-timeline: view()` (Chromium 115+; other engines
+  see content immediately with no reveal).
+- The home page ships both theme trees (documented tradeoff in the audit) because the two
+  layouts are structurally different; inner pages are single-markup.
+- The theme cross-fade requires the View Transitions API; without it the switch is instant.

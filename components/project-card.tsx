@@ -19,7 +19,7 @@ const categoryLabels: Record<Project["category"], string> = {
  */
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <article data-project-category={project.category} className="project-system-card panel panel-interactive group relative flex h-full flex-col overflow-hidden p-6 sm:p-7">
+    <article className="panel panel-interactive group relative flex h-full flex-col overflow-hidden p-6 sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <span aria-hidden="true" className="font-mono text-xs text-ink-faint dark:text-accent-2">
           {String(index + 1).padStart(2, "0")}

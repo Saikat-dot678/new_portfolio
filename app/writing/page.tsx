@@ -12,6 +12,8 @@ export default async function WritingPage() {
     <>
       <PageHeader
         eyebrow={page?.eyebrow || "Writing"}
+        zone="writing"
+        index="03"
         title={page?.title || "Articles & notes"}
         description={page?.description || "Technical explanations of protocols, simulation, security, and scientific software."}
       />
