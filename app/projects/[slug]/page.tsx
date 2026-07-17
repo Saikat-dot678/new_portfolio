@@ -108,6 +108,8 @@ export default async function ProjectPage({ params }: PageProps) {
     url: `${profile.siteUrl}/projects/${project.slug}`,
   };
 
+  // LOCAL case-study section numbering (Overview, Problem, …) — deliberately
+  // independent of the global navigation index in lib/navigation.ts.
   let sectionNumber = 0;
   const next = () => String(++sectionNumber).padStart(2, "0");
 

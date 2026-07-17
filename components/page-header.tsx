@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Reveal } from "./reveal";
+import { RouteIndex } from "./route-index";
 
 interface PageHeaderProps {
   eyebrow: string;
@@ -7,19 +8,18 @@ interface PageHeaderProps {
   description?: ReactNode;
   /** Background-field zone for dark mode (defaults to the neutral hero tint). */
   zone?: "hero" | "projects" | "research" | "writing" | "contact";
-  /** Optional section index shown in the dark kicker, e.g. "01". */
-  index?: string;
 }
 
 /** Hero block used at the top of every inner page. */
-export function PageHeader({ eyebrow, title, description, zone = "hero", index }: PageHeaderProps) {
+export function PageHeader({ eyebrow, title, description, zone = "hero" }: PageHeaderProps) {
   return (
     <div data-zone={zone} className="relative border-b border-line">
       <div className="container-page relative py-14 sm:py-20 dark:py-16 sm:dark:py-24">
         <Reveal>
           <p className="section-label dark:hidden">{eyebrow}</p>
           <p className="atlas-kicker hidden dark:flex">
-            {index && <span>{index}</span>}
+            {/* Global section index, derived from the centralized nav order. */}
+            <RouteIndex />
             <span className="atlas-kicker__line" aria-hidden="true" />
             <span>{eyebrow}</span>
           </p>

@@ -108,6 +108,8 @@ All four variables (`MONGODB_URI`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD
 - [Database architecture](docs/DATABASE_ARCHITECTURE.md)
 - [Content management](docs/CONTENT_MANAGEMENT.md)
 - [Backup and Atlas migration](docs/DATABASE_MIGRATION.md)
+- [Responsive design](docs/RESPONSIVE_DESIGN.md)
+- [Navigation & section indexing](docs/NAVIGATION_INDEXING.md)
 - [Dark-mode design](docs/DARK_MODE_DESIGN.md)
 - [Dark-mode research references](docs/DARK_MODE_RESEARCH.md)
 - [Site audit](docs/SITE_AUDIT.md)

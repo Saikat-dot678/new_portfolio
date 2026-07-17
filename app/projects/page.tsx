@@ -13,7 +13,6 @@ export default async function ProjectsPage() {
       <PageHeader
         eyebrow={page?.eyebrow || "Projects"}
         zone="projects"
-        index="01"
         title={page?.title || "Technical case studies"}
         description={page?.description || "Structured reports covering problem, architecture, challenges, results, and limitations."}
       />

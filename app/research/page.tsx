@@ -26,7 +26,6 @@ export default async function ResearchPage() {
       <PageHeader
         eyebrow={page?.eyebrow || "Research"}
         zone="research"
-        index="02"
         title={page?.title || "Research interests"}
         description={page?.description || "Genuine lines of inquiry grounded in questions, current work, and related projects."}
       />

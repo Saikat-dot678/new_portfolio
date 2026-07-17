@@ -2,8 +2,11 @@ import Link from "next/link";
 import { SocialIcon } from "./icons";
 import type { PublicProfile } from "@/lib/content/public-site";
 import type { NavigationDoc, SettingsData } from "@/lib/content/schemas";
+import { buildNavigation } from "@/lib/navigation";
 
 export function SiteFooter({ profile, navigation, settings }: { profile: PublicProfile; navigation: NavigationDoc[]; settings: SettingsData }) {
+  // Same centralized index source as the header — they cannot disagree.
+  const navItems = buildNavigation(navigation);
   return (
     <footer data-zone="contact" className="mt-24 border-t border-line dark:mt-0 dark:bg-[#04070d]/70">
       <div className="container-wide flex flex-col gap-8 py-12 sm:flex-row sm:items-start sm:justify-between dark:hidden">
@@ -17,11 +20,12 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
         </div>
 
         <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
-          {navigation.filter((item) => item.showDesktop || item.showMobile).map((item) => (
+          {navItems.filter((item) => item.showInFooter).map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className="text-ink-secondary transition-colors hover:text-accent"
+              {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
               {item.label}
             </Link>
@@ -58,9 +62,9 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
           <nav aria-label="Footer navigation">
             <p className="meta-label mb-4">Index</p>
             <div className="grid grid-cols-2 gap-x-10 gap-y-2 font-mono text-[.6875rem] uppercase tracking-[.1em]">
-              {navigation.filter((item) => item.showDesktop || item.showMobile).map((item, index) => (
-                <Link key={item.href} href={item.href} className="group text-ink-secondary transition-colors hover:text-accent">
-                  <span className="mr-2 text-[.5rem] text-ink-faint">{String(index + 1).padStart(2, "0")}</span>{item.label}
+              {navItems.filter((item) => item.showInFooter).map((item) => (
+                <Link key={item.href} href={item.href} className="group text-ink-secondary transition-colors hover:text-accent" {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  <span aria-hidden="true" className="mr-2 text-[.5rem] text-ink-faint">{item.index}</span>{item.label}
                 </Link>
               ))}
             </div>

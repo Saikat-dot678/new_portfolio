@@ -8,7 +8,7 @@ import type { ProjectDiagram as DiagramKind } from "@/data/types";
 export function ProjectDiagram({ kind, title }: { kind: DiagramKind; title: string }) {
   return (
     <figure className="panel overflow-hidden">
-      <div className="overflow-x-auto p-6 sm:p-8">
+      <div className="scrollbar-hidden overflow-x-auto p-6 sm:p-8">
         <svg
           viewBox="0 0 640 240"
           role="img"

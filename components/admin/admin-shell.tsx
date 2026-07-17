@@ -27,7 +27,7 @@ export function AdminShell({ children, adminName }: { children: React.ReactNode;
         </Link>
         <button className="admin-icon-btn lg:hidden" onClick={() => setOpen(false)} aria-label="Close admin navigation"><X className="h-4 w-4" /></button>
       </div>
-      <nav aria-label="Admin navigation" className="flex-1 overflow-y-auto p-3">
+      <nav aria-label="Admin navigation" className="scrollbar-hidden flex-1 overflow-y-auto p-3">
         <ul className="space-y-0.5">
           {navigation.map((item, index) => {
             const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
@@ -39,7 +39,9 @@ export function AdminShell({ children, adminName }: { children: React.ReactNode;
                   aria-current={active ? "page" : undefined}
                   className={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition", active ? "bg-cyan-300/10 text-cyan-200" : "text-slate-400 hover:bg-white/5 hover:text-white")}
                 >
-                  <span className="w-5 font-mono text-[10px] text-slate-600">{String(index).padStart(2, "0")}</span>
+                  {/* LOCAL admin sidebar numbering — unrelated to the public
+                      route index in lib/navigation.ts. */}
+                  <span aria-hidden="true" className="w-5 font-mono text-[10px] text-slate-600">{String(index + 1).padStart(2, "0")}</span>
                   {item.label}
                 </Link>
               </li>

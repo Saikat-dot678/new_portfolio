@@ -2,16 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LockKeyhole, Menu, X } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
 import type { NavigationDoc } from "@/lib/content/schemas";
+import { buildNavigation, findActiveNav } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader({ profileName, navigation }: { profileName: string; navigation: NavigationDoc[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Centralized indexed navigation — one source of truth for header + mobile.
+  const navItems = buildNavigation(navigation);
+  const active = findActiveNav(pathname, navItems);
+  const isActive = (href: string) => active?.href === href;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -28,15 +35,23 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
     setOpen(false);
   }
 
-  // Lock body scroll while the mobile menu is open.
+  // Lock background scroll and support Escape while the menu is open. The
+  // toggle button (which becomes the ✕) keeps focus, so closing restores it.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header
@@ -58,26 +73,29 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
           </span>
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex dark:gap-1.5">
-          {navigation.filter((item) => item.showDesktop).map((item) => (
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex dark:gap-0.5">
+          {navItems.filter((item) => item.showInHeader).map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
+              {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={cn(
                 "nav-link rounded px-3 py-2 text-sm transition-colors",
-                "dark:font-mono dark:text-[0.6875rem] dark:uppercase dark:tracking-[0.1em]",
+                "dark:flex dark:items-baseline dark:gap-1.5 dark:px-2.5 dark:font-mono dark:text-[0.6875rem] dark:uppercase dark:tracking-[0.1em]",
                 isActive(item.href)
                   ? "text-accent"
                   : "text-ink-secondary hover:text-ink dark:hover:text-accent-strong",
               )}
             >
+              {/* Dark-only global section index, from the centralized nav order. */}
+              <span aria-hidden="true" className="hidden text-[0.5625rem] text-ink-faint dark:inline">{item.index}</span>
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/admin"
             aria-label="Open admin panel"
@@ -88,14 +106,15 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
           </Link>
           <ThemeToggle />
           <button
+            ref={menuButtonRef}
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded border border-line text-ink lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded border border-line text-ink lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
@@ -110,25 +129,26 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
           aria-label="Mobile navigation"
           className="border-t border-line bg-background lg:hidden"
         >
-          <ul className="container-wide flex h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto py-6">
-            {navigation.filter((item) => item.showMobile).map((item, i) => (
+          <ul className="container-wide scrollbar-hidden flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            {navItems.filter((item) => item.showInMobile).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
+                  {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className={cn(
-                    "flex items-baseline gap-3 rounded px-2 py-3 text-lg font-medium transition-colors",
+                    "flex min-h-11 items-baseline gap-3 rounded px-2 py-3 text-lg font-medium transition-colors",
                     "dark:font-mono dark:text-base dark:uppercase dark:tracking-[0.08em]",
                     isActive(item.href) ? "text-accent" : "text-ink hover:text-accent",
                   )}
                 >
-                  <span className="font-mono text-xs text-ink-faint">0{i + 1}</span>
+                  <span aria-hidden="true" className="font-mono text-xs text-ink-faint">{item.index}</span>
                   {item.label}
                 </Link>
               </li>
             ))}
             <li className="mt-4 border-t border-line pt-4">
-              <Link href="/admin" className="flex items-center gap-3 rounded px-2 py-3 text-sm font-medium text-ink-secondary hover:text-accent">
+              <Link href="/admin" className="flex min-h-11 items-center gap-3 rounded px-2 py-3 text-sm font-medium text-ink-secondary hover:text-accent">
                 <LockKeyhole className="h-4 w-4" /> Open admin panel
               </Link>
             </li>

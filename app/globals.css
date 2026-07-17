@@ -107,6 +107,27 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Refined, theme-aware document scrollbar — visible but subtle (Firefox). */
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  /* Refined document scrollbar (WebKit/Blink). Kept visible so the page's
+     scroll position stays discoverable; only nested containers are hidden. */
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 2px solid var(--background);
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-faint);
   }
 
   body {
@@ -135,6 +156,34 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* On phones, use a ≥16px control font so iOS Safari doesn't auto-zoom on
+     focus. Desktop keeps its smaller visual sizing (utility classes win via
+     the media query only applying at ≤640px). */
+  @media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  /* Honour horizontal safe areas (notches, rounded corners) on the page
+     gutters without altering the desktop composition. */
+  @supports (padding: max(0px)) {
+    .container-page,
+    .container-wide {
+      padding-left: max(1.25rem, env(safe-area-inset-left));
+      padding-right: max(1.25rem, env(safe-area-inset-right));
+    }
+    @media (min-width: 640px) {
+      .container-page,
+      .container-wide {
+        padding-left: max(2rem, env(safe-area-inset-left));
+        padding-right: max(2rem, env(safe-area-inset-right));
+      }
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -148,6 +197,40 @@
 
   .container-wide {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /* ── Scrollbar utilities ───────────────────────────────────────────────────
+     Apply to intentionally scrollable containers. Scrolling (wheel, trackpad,
+     touch, keyboard) stays fully functional — only the bar's chrome changes. */
+
+  /* Fully hidden bar — for menus, drawers, code, diagrams, horizontal rails. */
+  .scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Subtle thin bar — for regions where scroll position aids usability
+     (large admin tables, editors). Keeps a discoverable, refined handle. */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-faint);
   }
 
   .section-label {
@@ -225,8 +308,11 @@
     @apply font-mono text-[0.8125rem] leading-relaxed p-4 overflow-x-auto;
     background: var(--code-bg);
     border: 1px solid var(--line);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     border-radius: var(--radius-panel);
   }
+  .prose-content pre::-webkit-scrollbar { display: none; }
   .prose-content pre code { background: transparent; border: 0; padding: 0; }
   .prose-content ul { @apply list-disc pl-5 space-y-2; }
   .prose-content ol { @apply list-decimal pl-5 space-y-2; }
@@ -851,6 +937,8 @@
 
   .admin-markdown-preview {
     @apply mt-3 max-h-80 overflow-y-auto rounded-md border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
   }
 
   .admin-markdown-preview h1 { @apply mb-3 text-xl font-semibold text-slate-950; }

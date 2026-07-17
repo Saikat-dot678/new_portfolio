@@ -15,7 +15,6 @@ export default async function ContactPage() {
       <PageHeader
         eyebrow={page?.eyebrow || "Contact"}
         zone="contact"
-        index="04"
         title={page?.title || "Get in touch"}
         description={page?.description || settings.contactIntro}
       />
