@@ -29,10 +29,12 @@ for (const [key, value] of Object.entries(fallbackSingletons)) {
   inserted += result.upsertedCount;
 }
 
-const email = process.env.INITIAL_ADMIN_EMAIL || "";
-const password = process.env.INITIAL_ADMIN_PASSWORD || "";
+// ADMIN_EMAIL / ADMIN_PASSWORD are the documented names; the INITIAL_* names
+// remain supported for existing .env.local files.
+const email = process.env.ADMIN_EMAIL || process.env.INITIAL_ADMIN_EMAIL || "";
+const password = process.env.ADMIN_PASSWORD || process.env.INITIAL_ADMIN_PASSWORD || "";
 if (email.startsWith("replace-with") || password.startsWith("replace-with")) {
-  throw new Error("Replace the initial admin placeholders in .env.local before seeding.");
+  throw new Error("Replace the admin placeholders in .env.local before seeding.");
 }
 const admin = await seedInitialAdmin(email, password);
 

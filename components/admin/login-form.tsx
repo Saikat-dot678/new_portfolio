@@ -21,8 +21,11 @@ export function LoginForm() {
     });
     const result = await response.json();
     if (!response.ok) { setError(result.error || "Login failed."); setBusy(false); return; }
+    // Only allow same-site admin paths — reject protocol-relative (//host) and
+    // absolute URLs so `next` can't become an open redirect.
     const next = search.get("next");
-    router.replace(next?.startsWith("/admin") ? next : "/admin");
+    const safeNext = next && /^\/admin(\/|$|\?)/.test(next) && !next.startsWith("//") ? next : "/admin";
+    router.replace(safeNext);
     router.refresh();
   }
 

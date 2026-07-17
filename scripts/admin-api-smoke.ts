@@ -13,7 +13,10 @@ async function main() {
   const loginResponse = await fetch(`${base}/api/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: base },
-    body: JSON.stringify({ email: process.env.INITIAL_ADMIN_EMAIL, password: process.env.INITIAL_ADMIN_PASSWORD }),
+    body: JSON.stringify({
+      email: process.env.ADMIN_EMAIL || process.env.INITIAL_ADMIN_EMAIL,
+      password: process.env.ADMIN_PASSWORD || process.env.INITIAL_ADMIN_PASSWORD,
+    }),
   });
   await json(loginResponse);
   const cookie = loginResponse.headers.get("set-cookie")?.split(";")[0];

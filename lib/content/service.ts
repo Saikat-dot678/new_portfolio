@@ -56,6 +56,7 @@ async function readPublicCollection(type: CollectionType): Promise<StoredContent
       .collection(collectionName(type))
       .find({ status: "published" })
       .sort({ order: 1, updatedAt: -1 })
+      .limit(500) // safety cap — public sections never need more
       .toArray();
     return documents.map((item) => clean<StoredContent>(item as unknown as StoredContent));
   } catch {

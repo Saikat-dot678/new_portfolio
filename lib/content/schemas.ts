@@ -292,11 +292,13 @@ export type SingletonType = keyof typeof singletonSchemas;
 export const collectionTypes = Object.keys(collectionSchemas) as CollectionType[];
 export const singletonTypes = Object.keys(singletonSchemas) as SingletonType[];
 
+// Object.hasOwn (not `in`) so prototype keys like "__proto__", "constructor",
+// and "toString" are rejected as unknown types instead of matching the chain.
 export function isCollectionType(t: string): t is CollectionType {
-  return t in collectionSchemas;
+  return Object.hasOwn(collectionSchemas, t);
 }
 export function isSingletonType(t: string): t is SingletonType {
-  return t in singletonSchemas;
+  return Object.hasOwn(singletonSchemas, t);
 }
 
 /** Server-managed fields present on every collection document. */

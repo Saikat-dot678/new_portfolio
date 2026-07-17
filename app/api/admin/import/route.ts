@@ -33,7 +33,11 @@ export async function POST(request: NextRequest) {
     await writeAudit({ adminId: admin.adminId, action: "import.completed", summary: `Completed ${body.mode} import.` });
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Import failed.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    // Only intentional validation messages (plain Error) are shown to the
+    // admin; driver/internal errors (Mongo*, ZIP parser subclasses) are not
+    // echoed so connection details and paths never leak into responses.
+    const safeMessage =
+      error instanceof Error && error.constructor === Error ? error.message : "Import failed. Check the file and try again.";
+    return NextResponse.json({ error: safeMessage }, { status: 400 });
   }
 }

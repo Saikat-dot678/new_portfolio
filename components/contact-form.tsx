@@ -2,13 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
-import { profile } from "@/data/profile";
 
 /**
  * Backend-free contact form: validates locally, then opens the visitor's
- * mail client with a pre-composed message. Honest about what it does.
+ * mail client with a pre-composed message. The recipient address is fixed
+ * server-side (passed from the DB-backed profile) — the browser never
+ * chooses where the message goes.
  */
-export function ContactForm() {
+export function ContactForm({ email: recipient }: { email: string }) {
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [opened, setOpened] = useState(false);
 
@@ -22,15 +23,17 @@ export function ContactForm() {
 
     const nextErrors: typeof errors = {};
     if (!name) nextErrors.name = "Please enter your name.";
+    else if (name.length > 120) nextErrors.name = "Please keep your name under 120 characters.";
     if (!email) nextErrors.email = "Please enter your email address.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = "That email address doesn't look valid.";
+    else if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = "That email address doesn't look valid.";
     if (!message) nextErrors.message = "Please write a short message.";
+    else if (message.length > 4000) nextErrors.message = "Please keep the message under 4,000 characters.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     const subject = encodeURIComponent(`Portfolio contact from ${name}`);
     const body = encodeURIComponent(`${message}\n\n— ${name}\n${email}`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
     setOpened(true);
   }
 
@@ -48,6 +51,7 @@ export function ContactForm() {
             id="contact-name"
             name="name"
             type="text"
+            maxLength={120}
             autoComplete="name"
             required
             aria-invalid={!!errors.name}
@@ -69,6 +73,7 @@ export function ContactForm() {
             id="contact-email"
             name="email"
             type="email"
+            maxLength={200}
             autoComplete="email"
             required
             aria-invalid={!!errors.email}
@@ -91,6 +96,7 @@ export function ContactForm() {
           id="contact-message"
           name="message"
           rows={6}
+          maxLength={4000}
           required
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "contact-message-error" : undefined}
@@ -113,8 +119,8 @@ export function ContactForm() {
       {opened && (
         <p role="status" className="text-sm text-ink-secondary">
           Your mail client should have opened with the message pre-filled. If it didn&apos;t, email me directly at{" "}
-          <a href={`mailto:${profile.email}`} className="link-inline">
-            {profile.email}
+          <a href={`mailto:${recipient}`} className="link-inline">
+            {recipient}
           </a>
           .
         </p>

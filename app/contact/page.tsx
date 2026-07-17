@@ -52,7 +52,7 @@ export default async function ContactPage() {
                   <Mail className="h-4.5 w-4.5 text-accent" aria-hidden="true" />
                   Write a message
                 </h2>
-                <ContactForm />
+                <ContactForm email={profile.email} />
               </div>
             </Reveal>
           </div>

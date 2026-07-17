@@ -20,11 +20,11 @@ Set these values only in `.env.local`:
 ```env
 MONGODB_URI=mongodb://USER:PASSWORD@127.0.0.1:27017/portfolio?authSource=portfolio
 AUTH_SECRET=generate-a-unique-random-value-of-at-least-32-characters
-INITIAL_ADMIN_EMAIL=admin@example.com
-INITIAL_ADMIN_PASSWORD=use-a-strong-unique-password
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=use-a-strong-unique-password
 ```
 
-Generate an authentication secret with `openssl rand -hex 32`. Environment files are ignored by Git. Never prefix server secrets with `NEXT_PUBLIC_`.
+Generate an authentication secret with `openssl rand -hex 32`. Environment files are ignored by Git (only `.env.example` is committed). Never prefix server secrets with `NEXT_PUBLIC_`. `ADMIN_EMAIL`/`ADMIN_PASSWORD` are the website login (hashed by the seed); the MongoDB user in `MONGODB_URI` is separate infrastructure auth.
 
 Open the public site at `http://localhost:3000` and the control room at `http://localhost:3000/admin`. The header lock button opens the same protected route.
 
@@ -83,10 +83,27 @@ npm run build
 npm start
 ```
 
-Use HTTPS, a unique production `AUTH_SECRET`, a least-privilege MongoDB user, restricted Atlas network access, and a persistent asset provider. Run the seed once with initial administrator variables, then remove `INITIAL_ADMIN_PASSWORD` from the deployed environment if no further bootstrap is needed.
+Use HTTPS, a unique production `AUTH_SECRET`, a least-privilege MongoDB user, restricted Atlas network access, and a persistent asset provider.
+
+## Deploying to Vercel
+
+The local `mongodb://…127.0.0.1…` URL only works in development — a deployed Vercel app cannot reach it. Production uses MongoDB Atlas (or another hosted MongoDB).
+
+1. **Create a hosted database.** In MongoDB Atlas, create a cluster and a database named `portfolio`. Add a dedicated application user with read/write access to only that database and a strong password. Under Network Access, allow Vercel (either `0.0.0.0/0` with a strong password, or Atlas's Vercel integration).
+2. **Add `MONGODB_URI` in Vercel** (Project → Settings → Environment Variables), e.g. `mongodb+srv://appUser:PASSWORD@cluster.mongodb.net/portfolio?retryWrites=true&w=majority`. Set it for Production (and Preview if used).
+3. **Add `AUTH_SECRET`** — generate with `openssl rand -hex 32`. Use a different value from local.
+4. **Add admin bootstrap variables** — `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (≥ 12 chars).
+5. **Deploy** (push to the connected branch or `vercel --prod`).
+6. **Seed the admin account safely.** Run `npm run db:seed` once **against the production `MONGODB_URI`** (from your machine with the production URI in a local env, or a one-off job). Seeding is idempotent and only creates the admin if that email doesn't already exist. Afterwards, **remove `ADMIN_PASSWORD`** from the Vercel environment — it's only read by the seed.
+7. **Test login** at `/admin/login`.
+8. **Test editing** — create or edit an entry and confirm the public page updates.
+9. **Test import/export** from the admin panel (both require an authenticated session; exports never include secrets).
+
+All four variables (`MONGODB_URI`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) are server-only — none are prefixed `NEXT_PUBLIC_`, so none reach the browser. Security headers, HTTPS-only cookies, and HSTS are enabled automatically in production. See [Security](docs/SECURITY.md) for the full model.
 
 ## Documentation
 
+- [Security](docs/SECURITY.md)
 - [Admin panel](docs/ADMIN_PANEL.md)
 - [Database architecture](docs/DATABASE_ARCHITECTURE.md)
 - [Content management](docs/CONTENT_MANAGEMENT.md)
