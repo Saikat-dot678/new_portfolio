@@ -47,6 +47,30 @@ export function QuantumStateField() {
       ctx.stroke();
     }
 
+    // A softly lit sphere and stationary latitude lines keep the moving
+    // vector legible even when the animation is paused.
+    const sphere = ctx.createRadialGradient(
+      cx + radius * 0.42, cy - radius * 0.6, 0, cx, cy, radius,
+    );
+    sphere.addColorStop(0, "rgba(82, 228, 255, .29)");
+    sphere.addColorStop(0.5, "rgba(43, 109, 184, .13)");
+    sphere.addColorStop(0.94, "rgba(94, 88, 220, .19)");
+    sphere.addColorStop(1, "rgba(138, 191, 255, .32)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = sphere;
+    ctx.fill();
+
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = "rgba(166, 222, 255, .16)";
+    for (const latitude of [-60, -40, -20, 20, 40, 60]) {
+      const angle = latitude * Math.PI / 180;
+      const rx = radius * Math.cos(angle);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + radius * Math.sin(angle) * 0.957, rx, rx * 0.29, 0, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+
     // Bloch-orbit geometry.
     const orbits = [
       { rx: radius, ry: radius * 0.29, rotation: 0 },
@@ -55,19 +79,15 @@ export function QuantumStateField() {
     ];
     for (const [index, orbit] of orbits.entries()) {
       ctx.beginPath();
-      for (let i = 0; i <= 100; i++) {
-        const point = ellipsePoint(cx, cy, orbit.rx, orbit.ry, (i / 100) * Math.PI * 2, orbit.rotation);
-        if (i === 0) ctx.moveTo(point.x, point.y);
-        else ctx.lineTo(point.x, point.y);
-      }
-      ctx.strokeStyle = index === 0 ? "rgba(126, 232, 248, .32)" : "rgba(159, 155, 255, .2)";
+      ctx.ellipse(cx, cy, orbit.rx, orbit.ry, orbit.rotation, 0, 2 * Math.PI);
+      ctx.strokeStyle = index === 0 ? "rgba(126, 232, 248, .7)" : "rgba(179, 175, 255, .55)";
       ctx.lineWidth = 1;
       ctx.stroke();
     }
 
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(157, 235, 248, .2)";
+    ctx.strokeStyle = "rgba(157, 235, 248, .51)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -110,11 +130,11 @@ export function QuantumStateField() {
     }
 
     // Pole labels (decorative; the figure caption carries the meaning).
-    ctx.fillStyle = "rgba(169, 190, 211, .55)";
-    ctx.font = "10px ui-monospace, SFMono-Regular, Consolas, monospace";
+    ctx.fillStyle = "rgba(192, 218, 245, .88)";
+    ctx.font = "12px ui-monospace, SFMono-Regular, Consolas, monospace";
     ctx.fillText("|0⟩", cx - 9, cy - radius - 12);
     ctx.fillText("|1⟩", cx - 9, cy + radius + 20);
-    ctx.fillStyle = "rgba(106, 225, 242, .72)";
+    ctx.fillStyle = "rgba(171, 243, 255, .95)";
     ctx.fillText("|ψ⟩", vx + 10, vy - 8);
   });
 

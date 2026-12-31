@@ -39,7 +39,7 @@ export function DarkHomeExperience({ profile, projects, researchAreas, writingPo
               <span className="atlas-kicker__line" aria-hidden="true" />
               <span>Cryptography · Scientific software</span>
             </p>
-            <h1 className="atlas-hero-title mt-7 font-display font-semibold text-ink">
+            <h1 className="atlas-hero-title mt-7 font-display font-semibold">
               {profile.name}
             </h1>
             <p className="mt-4 font-mono text-xs uppercase tracking-[.14em] text-accent">{profile.role}</p>
@@ -60,9 +60,9 @@ export function DarkHomeExperience({ profile, projects, researchAreas, writingPo
             </div>
 
             <ul className="atlas-socials mt-6 -ml-2" aria-label="External profiles">
-              {profile.links.map((link) => (
+              {profile.links.filter((link) => !link.placeholder).map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} title={link.label} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  <a href={link.href} aria-label={link.label} title={link.label} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                     <SocialIcon name={link.icon} className="h-4 w-4" />
                     <span>{link.label}</span>
                   </a>
@@ -77,7 +77,7 @@ export function DarkHomeExperience({ profile, projects, researchAreas, writingPo
               <QuantumStateVisual />
               <figcaption className="atlas-visual__caption">
                 <span>Single-qubit state, projected</span>
-                <span className="hidden sm:inline">Pointer shifts the phase</span>
+                <span className="hidden sm:motion-safe:inline">Pointer shifts the phase</span>
               </figcaption>
             </figure>
             <div className="atlas-panel" aria-label="Current status">
@@ -141,7 +141,7 @@ export function DarkHomeExperience({ profile, projects, researchAreas, writingPo
           />
           <div className="mt-14 sm:mt-20">
             {featured.map((project, index) => (
-              <article key={project.slug} className="atlas-project grid border-t border-line py-12 sm:py-16 lg:grid-cols-[minmax(0,.83fr)_minmax(0,1.17fr)] lg:gap-14">
+              <article key={project.slug} className="atlas-project grid grid-cols-1 border-t border-line py-12 sm:py-16 lg:grid-cols-[minmax(0,.83fr)_minmax(0,1.17fr)] lg:gap-14">
                 <div className="atlas-project__copy lg:sticky lg:top-24 lg:self-start">
                   <div className="flex items-center gap-3 font-mono text-[.625rem] uppercase tracking-[.16em] text-ink-faint">
                     <span className="text-accent">{String(index + 1).padStart(2, "0")}</span>
@@ -184,8 +184,8 @@ export function DarkHomeExperience({ profile, projects, researchAreas, writingPo
           <AtlasSectionHeading
             number="02"
             eyebrow="Research"
-            title="Questions form the map."
-            description="The current lines of inquiry, and the projects that ground them. Select an area to see its topics and related systems."
+            title="Research interests"
+            description="Choose an area to explore the questions I’m working on and the systems I’ve built to study them."
           />
           <div className="mt-14 sm:mt-20">
             <ResearchConstellation areas={researchAreas} projects={projects} />

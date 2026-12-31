@@ -133,7 +133,7 @@ export default async function ProjectPage({ params }: PageProps) {
               <StatusBadge status={project.status} />
               <span className="meta-label">{project.period}</span>
             </div>
-            <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:text-[clamp(2.5rem,5vw,4rem)] dark:leading-[1] dark:tracking-[-.04em]">
+            <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:text-[clamp(2rem,5vw,4rem)] dark:leading-[1.06] dark:tracking-[-.04em]">
               {project.title}
             </h1>
             <p className="mt-3 max-w-2xl text-lg text-ink-secondary">{project.tagline}</p>
@@ -153,11 +153,11 @@ export default async function ProjectPage({ params }: PageProps) {
               </dl>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className={`mt-8 flex flex-wrap items-center gap-3 ${project.links.some((link) => !link.placeholder) ? "" : "dark:hidden"}`}>
               {project.links.map((link) => {
                 const Icon = linkIcons[link.kind];
                 return (
-                  <span key={link.href} className="inline-flex items-center gap-2">
+                  <span key={link.href} className={`inline-flex items-center gap-2 ${link.placeholder ? "dark:hidden" : ""}`}>
                     <a
                       href={link.href}
                       target="_blank"

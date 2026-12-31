@@ -35,7 +35,7 @@ export default async function ResearchPage() {
           <ResearchConstellation areas={researchAreas} projects={projects} />
         </Reveal>
 
-        <div className="space-y-10">
+        <div className="space-y-10 dark:mt-16">
           {researchAreas.map((area, i) => {
             const related = area.relatedProjectSlugs
               .map((slug) => projects.find((p) => p.slug === slug))
@@ -44,7 +44,7 @@ export default async function ResearchPage() {
               <Reveal key={area.id}>
                 <article
                   id={area.id}
-                  className="scroll-mt-24 border-b border-line pb-10 last:border-b-0"
+                  className="scroll-mt-24 border-b border-line pb-10 last:border-b-0 dark:border-t dark:pt-8"
                   aria-labelledby={`${area.id}-title`}
                 >
                   <div className="grid gap-6 lg:grid-cols-[3rem_1fr]">

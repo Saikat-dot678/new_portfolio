@@ -55,13 +55,13 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
       <div className="container-wide hidden py-12 dark:block sm:py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_auto_auto] lg:gap-16">
           <div>
-            <p className="font-mono text-[.625rem] uppercase tracking-[.16em] text-accent">Field resolved / channel remains open</p>
+            <p className="font-mono text-[.625rem] uppercase tracking-[.16em] text-accent">Get in touch</p>
             <p className="mt-5 max-w-2xl font-display text-3xl font-semibold leading-none tracking-[-.055em] text-ink sm:text-5xl">{profile.name}</p>
             <a href={`mailto:${profile.email}`} className="mt-6 inline-block text-sm text-ink-secondary transition-colors hover:text-accent">{profile.email}</a>
           </div>
           <nav aria-label="Footer navigation">
             <p className="meta-label mb-4">Index</p>
-            <div className="grid grid-cols-2 gap-x-10 gap-y-2 font-mono text-[.6875rem] uppercase tracking-[.1em]">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:gap-x-10 font-mono text-[.6875rem] uppercase tracking-[.1em]">
               {navItems.filter((item) => item.showInFooter).map((item) => (
                 <Link key={item.href} href={item.href} className="group text-ink-secondary transition-colors hover:text-accent" {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                   <span aria-hidden="true" className="mr-2 text-[.5rem] text-ink-faint">{item.index}</span>{item.label}
@@ -72,7 +72,7 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
           <div>
             <p className="meta-label mb-4">Elsewhere</p>
             <ul className="flex flex-wrap items-center gap-2">
-              {profile.links.map((link) => (
+              {profile.links.filter((link) => !link.placeholder).map((link) => (
                 <li key={link.label}>
                   <a href={link.href} aria-label={link.label} title={link.label} className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink-secondary transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent" {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                     <SocialIcon name={link.icon} className="h-4 w-4" />

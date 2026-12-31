@@ -62,7 +62,7 @@ export default async function ContactPage() {
               <h2 className="meta-label mb-4">Direct channels</h2>
               <ul className="space-y-3">
                 {profile.links.map((link) => (
-                  <li key={link.label}>
+                  <li key={link.label} className={link.placeholder ? "dark:hidden" : undefined}>
                     <a
                       href={link.href}
                       className="group flex items-center gap-3 rounded-[var(--radius-control)] border border-line px-3.5 py-3 text-sm transition-colors hover:border-accent"
