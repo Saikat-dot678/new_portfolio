@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 import { SocialIcon } from "./icons";
 import type { PublicProfile } from "@/lib/content/public-site";
 import type { NavigationDoc, SettingsData } from "@/lib/content/schemas";
@@ -8,7 +9,7 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
   // Same centralized index source as the header — they cannot disagree.
   const navItems = buildNavigation(navigation);
   return (
-    <footer data-zone="contact" className="mt-24 border-t border-line dark:mt-0 dark:bg-[#04070d]/70">
+    <footer data-zone="contact" className="mt-24 border-t border-line dark:mt-0 dark:bg-surface">
       <div className="container-wide flex flex-col gap-8 py-12 sm:flex-row sm:items-start sm:justify-between dark:hidden">
         <div className="max-w-sm">
           <p className="font-display text-base font-semibold text-ink">{profile.name}</p>
@@ -55,9 +56,17 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
       <div className="container-wide hidden py-12 dark:block sm:py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_auto_auto] lg:gap-16">
           <div>
-            <p className="font-mono text-[.625rem] uppercase tracking-[.16em] text-accent">Get in touch</p>
-            <p className="mt-5 max-w-2xl font-display text-3xl font-semibold leading-none tracking-[-.055em] text-ink sm:text-5xl">{profile.name}</p>
-            <a href={`mailto:${profile.email}`} className="mt-6 inline-block text-sm text-ink-secondary transition-colors hover:text-accent">{profile.email}</a>
+            <Link href="/" className="text-3xl font-medium tracking-tight text-ink">{profile.name}</Link>
+            <p className="mt-2 text-sm text-ink-secondary">{profile.role}</p>
+            <ul className="mt-4 flex flex-wrap items-center gap-5">
+              {profile.links.filter((link) => !link.placeholder).map((link) => (
+                <li key={link.label}>
+                  <a href={link.href} className="folio-link" {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    <SocialIcon name={link.icon} className="size-4" /> {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <nav aria-label="Footer navigation">
             <p className="meta-label mb-4">Index</p>
@@ -69,18 +78,9 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
               ))}
             </div>
           </nav>
-          <div>
-            <p className="meta-label mb-4">Elsewhere</p>
-            <ul className="flex flex-wrap items-center gap-2">
-              {profile.links.filter((link) => !link.placeholder).map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} aria-label={link.label} title={link.label} className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink-secondary transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent" {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                    <SocialIcon name={link.icon} className="h-4 w-4" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <a href="#main-content" className="folio-link self-start justify-self-start">
+            Back to top <ArrowUp size={17} />
+          </a>
         </div>
       </div>
 
@@ -90,7 +90,10 @@ export function SiteFooter({ profile, navigation, settings }: { profile: PublicP
             © {new Date().getFullYear()} {profile.name}
           </p>
           <p className="dark:hidden">{settings.footerNoteLight}</p>
-          <p className="hidden dark:block" aria-hidden="true">{settings.footerNoteDark}</p>
+          <p className="hidden items-center gap-5 dark:flex">
+            <span>{settings.footerNoteDark}</span>
+            <Link href="/admin" className="hover:text-accent">Admin</Link>
+          </p>
         </div>
       </div>
     </footer>

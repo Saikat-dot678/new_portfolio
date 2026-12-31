@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ProjectLink } from "@/data/types";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, FileText, Globe } from "lucide-react";
@@ -31,6 +32,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
     },
   };
+}
+
+// The CMS link schema omits the placeholder flag from older seed records.
+function isSampleLink(link: ProjectLink) {
+  return link.placeholder || link.href.startsWith("https://github.com/your-username/") || link.href === "https://example.com/composer";
 }
 
 const linkIcons = {
@@ -153,11 +159,11 @@ export default async function ProjectPage({ params }: PageProps) {
               </dl>
             )}
 
-            <div className={`mt-8 flex flex-wrap items-center gap-3 ${project.links.some((link) => !link.placeholder) ? "" : "dark:hidden"}`}>
+            <div className={`mt-8 flex flex-wrap items-center gap-3 ${project.links.some((link) => !isSampleLink(link)) ? "" : "dark:hidden"}`}>
               {project.links.map((link) => {
                 const Icon = linkIcons[link.kind];
                 return (
-                  <span key={link.href} className={`inline-flex items-center gap-2 ${link.placeholder ? "dark:hidden" : ""}`}>
+                  <span key={link.href} className={`inline-flex items-center gap-2 ${isSampleLink(link) ? "dark:hidden" : ""}`}>
                     <a
                       href={link.href}
                       target="_blank"

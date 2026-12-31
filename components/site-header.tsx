@@ -64,16 +64,18 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
       <div className="container-wide relative flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
-          className="group flex min-w-0 items-baseline gap-2.5 font-display text-[1.0625rem] font-semibold tracking-tight text-ink"
+          className="group flex min-w-0 items-baseline gap-2.5 dark:items-center font-display text-[1.0625rem] font-semibold tracking-tight text-ink"
         >
-          <span className="truncate dark:font-mono dark:text-sm dark:font-medium dark:uppercase dark:tracking-[.08em]">{profileName}</span>
-          {/* Redundant next to the mono brand in dark — hidden there so the nav can breathe. */}
+          <svg viewBox="0 0 36 36" className="hidden size-8 shrink-0 text-accent dark:block" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
+            {[0,30,60,90,120,150].map((angle) => <ellipse key={angle} cx="18" cy="18" rx="16" ry="6" transform={`rotate(${angle} 18 18)`} />)}
+          </svg>
+          <span className="truncate">{profileName}</span>
           <span className="hidden font-mono text-[0.625rem] font-normal uppercase tracking-[0.16em] text-ink-faint sm:inline dark:sm:hidden">
             Portfolio
           </span>
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex dark:gap-0.5">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {navItems.filter((item) => item.showInHeader).map((item) => (
             <Link
               key={item.href}
@@ -82,14 +84,11 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
               {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={cn(
                 "nav-link rounded px-3 py-2 text-sm transition-colors",
-                "dark:flex dark:items-baseline dark:gap-1.5 dark:px-2.5 dark:font-mono dark:text-[0.6875rem] dark:uppercase dark:tracking-[0.1em]",
                 isActive(item.href)
                   ? "text-accent"
                   : "text-ink-secondary hover:text-ink dark:hover:text-accent-strong",
               )}
             >
-              {/* Dark-only global section index, from the centralized nav order. */}
-              <span aria-hidden="true" className="hidden text-[0.5625rem] text-ink-faint dark:inline">{item.index}</span>
               {item.label}
             </Link>
           ))}
@@ -100,7 +99,7 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
             href="/admin"
             aria-label="Open admin panel"
             title="Open admin panel"
-            className="hidden h-9 w-9 items-center justify-center rounded border border-line text-ink-faint transition-colors hover:border-accent hover:text-accent lg:inline-flex"
+            className="hidden h-9 w-9 items-center justify-center rounded border border-line text-ink-faint transition-colors hover:border-accent hover:text-accent lg:inline-flex dark:lg:hidden"
           >
             <LockKeyhole className="h-3.5 w-3.5" />
           </Link>
@@ -118,9 +117,6 @@ export function SiteHeader({ profileName, navigation }: { profileName: string; n
           </button>
         </div>
       </div>
-
-      {/* Dark mode: reading-progress hairline along the header's bottom edge */}
-      <span className="site-progress hidden dark:block" aria-hidden="true" />
 
       {/* Mobile navigation */}
       {open && (

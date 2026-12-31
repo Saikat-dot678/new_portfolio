@@ -51,7 +51,7 @@ export default async function WritingPostPage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-      <div className="relative border-b border-line">
+      <div data-zone="writing" className="relative border-b border-line">
         <div className="container-page relative py-12 sm:py-16">
           <Reveal>
             <Link

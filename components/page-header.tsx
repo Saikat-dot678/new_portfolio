@@ -6,7 +6,7 @@ interface PageHeaderProps {
   eyebrow: string;
   title: string;
   description?: ReactNode;
-  /** Background-field zone for dark mode (defaults to the neutral hero tint). */
+  /** Section marker for the dark header artwork. */
   zone?: "hero" | "projects" | "research" | "writing" | "contact";
 }
 
